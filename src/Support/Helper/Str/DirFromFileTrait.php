@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Phalcon\Traits\Support\Helper\Str;
 
+use function array_slice;
 use function implode;
 use function mb_str_split;
 use function mb_substr;
@@ -27,8 +28,16 @@ use const PATHINFO_FILENAME;
  */
 trait DirFromFileTrait
 {
-    protected static function toDirFromFile(string $file, bool $filesystemSafe = false): string
-    {
+    /**
+     * @param positive-int $length Number of characters in each folder name
+     * @param int          $depth  Maximum number of folder levels (0 = no limit)
+     */
+    protected static function toDirFromFile(
+        string $file,
+        bool $filesystemSafe = false,
+        int $length = 2,
+        int $depth = 0
+    ): string {
         $name  = pathinfo($file, PATHINFO_FILENAME);
         $start = mb_substr($name, 0, -2);
 
@@ -40,6 +49,12 @@ trait DirFromFileTrait
             $start = mb_substr($name, 0, 1);
         }
 
-        return implode('/', mb_str_split($start, 2)) . '/';
+        $parts = mb_str_split($start, $length);
+
+        if ($depth > 0) {
+            $parts = array_slice($parts, 0, $depth);
+        }
+
+        return implode('/', $parts) . '/';
     }
 }

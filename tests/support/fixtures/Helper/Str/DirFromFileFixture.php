@@ -24,13 +24,19 @@ class DirFromFileFixture
     use DirFromFileTrait;
 
     /**
-     * @param string $file
-     * @param bool   $filesystemSafe
+     * @param string       $file
+     * @param bool         $filesystemSafe
+     * @param positive-int $length
+     * @param int          $depth
      *
      * @return string
      */
-    public function dirFromFile(string $file, bool $filesystemSafe = false): string
-    {
-        return $this->toDirFromFile($file, $filesystemSafe);
+    public function dirFromFile(
+        string $file,
+        bool $filesystemSafe = false,
+        int $length = 2,
+        int $depth = 0
+    ): string {
+        return $this->toDirFromFile($file, $filesystemSafe, $length, $depth);
     }
 }

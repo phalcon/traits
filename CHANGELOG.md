@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.3.0](https://github.com/phalcon/traits/releases/tag/4.3.0) (xxxx-xx-xx)
+
+### Added
+
+-   Added the optional parameters `length` and `depth` to `Phalcon\Traits\Support\Helper\Str\DirFromFileTrait::toDirFromFile()` [#17842](https://github.com/phalcon/cphalcon/issues/17842)
+
+### Changed
+
+### Removed
+
+### Fixed
+
+
 ## [4.2.0](https://github.com/phalcon/traits/releases/tag/4.2.0) (2026-10-30)
 
 ### Added

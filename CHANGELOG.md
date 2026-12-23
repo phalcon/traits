@@ -1,6 +1,6 @@
 # Changelog
 
-## [4.3.0](https://github.com/phalcon/traits/releases/tag/4.3.0) (xxxx-xx-xx)
+## [4.3.0](https://github.com/phalcon/traits/releases/tag/4.3.0) (2026-12-23)
 
 ### Added
 

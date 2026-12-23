@@ -14,7 +14,7 @@ The available traits are:
 
 ### FactoryTrait
 
-This trait offers the skeleton for creating factories. It holds an array where all the definitions are stored; the array can be extended by passing additional definitions to the constructor. The string keys are the service names and the values are the fully-qualified class names. Because the constructor-injected definitions are merged in, elements sharing the same name are replaced.
+This trait offers the skeleton for creating factories. It holds an array where all the definitions are stored; the array can be extended by passing additional definitions to `init()`, which the composing class calls from its constructor. The string keys are the service names and the values are the fully-qualified class names. Because the constructor-injected definitions are merged in, elements sharing the same name are replaced.
 
 The methods offered are:
 
@@ -40,7 +40,7 @@ Returns the services for the factory as a string key/value array, where the key 
 ```php
 protected function init(array $services = []): void
 ```
-Initializes services. Called from `__construct` and merges the passed services with those returned by `getServices()`.
+Initializes services. The trait has no constructor: the composing class calls `init()` from its own `__construct()`. It merges the passed services with those returned by `getServices()`.
 
 **getExceptionClass**
 ```php
@@ -84,7 +84,7 @@ protected static function getArrVal(
     ?string $cast = null
 ): mixed
 ```
-Returns an array element by key; when the key does not exist the default value is returned. The result can optionally be cast to a specific type (using `settype` internally) by passing a `$cast` such as `'boolean'`, `'integer'`, `'array'` etc.
+Returns an array element by key; when the key does not exist or its value is `null`, the default value is returned. The result (the default value included) can optionally be cast to a specific type (using `settype` internally) by passing a `$cast` such as `'boolean'`, `'integer'`, `'array'` etc.
 
 **Example**
 ```php
@@ -116,15 +116,20 @@ echo $this->toCamelize('came_li_ze');
 ```php
 protected static function toDirFromFile(
     string $file,
-    bool $filesystemSafe = false
+    bool $filesystemSafe = false,
+    int $length = 2,
+    int $depth = 0
 ): string
 ```
-Accepts a file name (without extension) and returns a calculated directory structure with the filename at the end. It keeps two letters at a time to build a deep directory tree, which avoids ever reaching file-system directory limits. When `$filesystemSafe` is `true`, dots in the computed segments are replaced with dashes.
+Accepts a file name and returns a calculated directory structure. It splits the name into folders of `$length` characters (default `2`) to build a deep directory tree, which avoids ever reaching file-system directory limits. `$depth` sets the maximum number of folder levels (default `0`, no limit). When `$filesystemSafe` is `true`, dots in the computed segments are replaced with dashes.
 
 **Example**
 ```php
 echo $this->toDirFromFile('abcdef12345.jpg');
 // 'ab/cd/ef/12/3/'
+
+echo $this->toDirFromFile('abcdef12345.jpg', false, 4, 2);
+// 'abcd/ef12/'
 ```
 
 #### DirSeparatorTrait
@@ -240,7 +245,7 @@ echo $this->toUpper('PhAlcOn');
 
 ### Json
 
-Namespace containing traits that wrap `json_encode`/`json_decode`. Both throw the native `\JsonException` on failure (a framework-flavored exception can be layered on top by the `Support` helper classes that consume these traits). The default `$options` value is `79` and the default `$depth` is `512`.
+Namespace containing traits that wrap `json_encode`/`json_decode`. Both throw the native `\JsonException` on failure (a framework-flavored exception can be layered on top by the `Support` helper classes that consume these traits). The default `$options` value is `79` and the default `$depth` is `512`. For `toEncode()`, `79` is `JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES`. For `toDecode()`, the same value sets `JSON_OBJECT_AS_ARRAY | JSON_BIGINT_AS_STRING`: large integers are returned as strings, and `$associative` still decides between arrays and objects.
 
 #### EncodeTrait
 ```php
@@ -323,7 +328,7 @@ protected static function phpApcuStore(
 ```php
 protected static function doDecodeUrl(string $input): string
 ```
-Decodes a Base64 URL string. Missing padding is restored and the URL-safe `-`/`_` characters are translated back to `+`/`/` before decoding.
+Decodes a Base64 URL string. The URL-safe `-`/`_` characters are translated back to `+`/`/` before decoding. The input does not need the `=` padding.
 
 **doEncodeUrl**
 ```php
@@ -417,11 +422,28 @@ protected static function phpFwrite(
 ```
 [fwrite][fwrite]
 
+**phpIsDir**
+```php
+protected static function phpIsDir(string $filename): bool
+```
+[is_dir][is-dir]
+
 **phpIsWritable**
 ```php
 protected static function phpIsWritable(string $filename): bool
 ```
 [is_writable][is-writable]
+
+**phpMkdir**
+```php
+protected static function phpMkdir(
+    string $directory,
+    int $permissions = 0777,
+    bool $recursive = false,
+    $context = null
+): bool
+```
+[mkdir][mkdir]
 
 **phpUnlink**
 ```php
@@ -662,10 +684,12 @@ protected static function phpYamlParseFile(
 [igbinary-unserialize]: https://php.net/manual/en/function.igbinary-unserialize.php
 [ini-get]: https://php.net/manual/en/function.ini-get.php
 [ini-list]: https://php.net/manual/en/ini.list.php
+[is-dir]: https://php.net/manual/en/function.is-dir.php
 [is-writable]: https://php.net/manual/en/function.is-writable.php
 [json-decode]: https://php.net/manual/en/function.json-decode.php
 [json-encode]: https://php.net/manual/en/function.json-encode.php
 [mb-convert-case]: https://php.net/manual/en/function.mb-convert-case.php
+[mkdir]: https://php.net/manual/en/function.mkdir.php
 [msgpack-pack]: https://php.net/manual/en/function.msgpack-pack.php
 [msgpack-unpack]: https://php.net/manual/en/function.msgpack-unpack.php
 [openssl-cipher-iv-length]: https://php.net/manual/en/function.openssl-cipher-iv-length.php

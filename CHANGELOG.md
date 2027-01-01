@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.3.1](https://github.com/phalcon/traits/releases/tag/4.3.1) (xxxx-xx-xx)
+
+### Added
+
+### Changed
+
+-   Changed the documented type of `$context` in `Phalcon\Traits\Support\Helper\Str\InterpolateTrait::toInterpolate()` to accept numbers, booleans, `null` and `Stringable` objects
+
+### Removed
+
+### Fixed
+
+
 ## [4.3.0](https://github.com/phalcon/traits/releases/tag/4.3.0) (2026-12-23)
 
 ### Added

@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Phalcon\Traits\Support\Helper\Str;
 
+use Stringable;
+
 use function strpos;
 use function strtr;
 
@@ -24,7 +26,7 @@ use function strtr;
 trait InterpolateTrait
 {
     /**
-     * @param string[] $context
+     * @param array<array-key, scalar|Stringable|null> $context
      */
     protected static function toInterpolate(
         string $input,

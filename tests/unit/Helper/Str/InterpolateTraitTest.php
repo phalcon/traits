@@ -15,6 +15,7 @@ namespace Phalcon\Tests\Unit\Helper\Str;
 
 use Phalcon\Tests\Fixtures\Helper\Str\InterpolateFixture;
 use Phalcon\Tests\Unit\AbstractUnitTestCase;
+use Stringable;
 
 /**
  * Tests the Interpolate trait
@@ -95,6 +96,28 @@ final class InterpolateTraitTest extends AbstractUnitTestCase
     }
 
     /**
+     * @return array<string, array{scalar|Stringable|null, string}>
+     */
+    public static function getValues(): array
+    {
+        $stringable = new class () implements Stringable {
+            public function __toString(): string
+            {
+                return 'AAA';
+            }
+        };
+
+        return [
+            'string'     => ['AAA', '[AAA]'],
+            'int'        => [8, '[8]'],
+            'float'      => [1.5, '[1.5]'],
+            'bool'       => [true, '[1]'],
+            'null'       => [null, '[]'],
+            'stringable' => [$stringable, '[AAA]'],
+        ];
+    }
+
+    /**
      * Tests Phalcon\Traits\Str\InterpolateTrait :: toInterpolate()
      *
      * @dataProvider getExamples
@@ -114,5 +137,22 @@ final class InterpolateTraitTest extends AbstractUnitTestCase
         $object = new InterpolateFixture();
         $actual = $object->interpolate($format, $context, $left, $right);
         $this->assertEquals($expected, $actual);
+    }
+
+    /**
+     * Tests Phalcon\Traits\Str\InterpolateTrait :: toInterpolate() - values
+     *
+     * @dataProvider getValues
+     *
+     * @author       Phalcon Team <team@phalcon.io>
+     * @since        2026-12-31
+     */
+    public function testHelperStrInterpolateValues(
+        bool | float | int | string | Stringable | null $value,
+        string $expected
+    ): void {
+        $object = new InterpolateFixture();
+        $actual = $object->interpolate('[%value%]', ['value' => $value]);
+        $this->assertSame($expected, $actual);
     }
 }

@@ -28,16 +28,21 @@ EOT
 
 COPY --from=composer/composer:2 /usr/bin/composer /usr/bin/composer
 
-# PECL: pcov for coverage, plus the serializer/cache/yaml extensions the
+# PIE: pcov for coverage, plus the serializer/cache/yaml extensions the
 # Php\* traits wrap so the suite can exercise them against the real functions
-# (the trait methods remain substitutable in tests). Enable igbinary before
+# (the trait methods remain substitutable in tests). Install igbinary before
 # msgpack so msgpack picks up its igbinary serializer.
-RUN <<EOT
+# PIE also enables each extension. It is only available during this step.
+RUN --mount=type=bind,from=ghcr.io/php/pie:1-bin,source=/pie,target=/usr/local/bin/pie <<EOT
 set -eux
 apt-get update -y
 apt-get install -yq --no-install-recommends ${PHPIZE_DEPS}
-pecl install pcov apcu igbinary msgpack yaml
-docker-php-ext-enable pcov apcu igbinary msgpack yaml
+pie install --no-cache pecl/pcov
+pie install --no-cache apcu/apcu
+# Packagist has only a release candidate of igbinary for PIE
+pie install --no-cache "igbinary/igbinary:^3.2@RC"
+pie install --no-cache msgpack/msgpack-php
+pie install --no-cache pecl/yaml
 apt-get clean -y
 rm -rf /var/lib/apt/lists/*
 EOT
